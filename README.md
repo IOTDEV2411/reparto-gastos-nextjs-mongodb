@@ -1,7 +1,12 @@
 # 💸 Reparto de Gastos — Next.js 16 + MongoDB (estilo Splitwise)
 
-[![Pipeline status](https://gitlab.codecrypto.academy/simeonvega24/1.3.80-reparto-gastos/badges/main/pipeline.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.3.80-reparto-gastos/-/pipelines)
-[![Coverage report](https://gitlab.codecrypto.academy/simeonvega24/1.3.80-reparto-gastos/badges/main/coverage.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.3.80-reparto-gastos/-/pipelines)
+[![CI](https://github.com/IOTDEV2411/reparto-gastos-nextjs-mongodb/actions/workflows/ci.yml/badge.svg)](https://github.com/IOTDEV2411/reparto-gastos-nextjs-mongodb/actions/workflows/ci.yml)
+![cobertura](https://img.shields.io/badge/cobertura_de_l%C3%ADneas-89.67%25-brightgreen)
+
+> Proyecto del máster **MISEIA** (CodeCrypto Academy). Este repositorio es la versión de
+> portafolio: el desarrollo y la evaluación se hicieron en el GitLab del curso, cuyo pipeline
+> ([`.gitlab-ci.yml`](.gitlab-ci.yml)) se conserva; aquí la CI corre en GitHub Actions
+> ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 Aplicación web colaborativa de **gastos compartidos en grupo** sin registro ni contraseñas (el nombre único normalizado del grupo tipo *slug* actúa como clave de acceso). Trabaja íntegramente en **céntimos enteros (`EUR €`)**, calcula de forma determinista la lista mínima de transferencias (`from → to`) y sincroniza en vivo todas las pestañas abiertas mediante **Server-Sent Events (SSE)**.
 
@@ -284,7 +289,7 @@ node scripts/benchmark-settlement.mjs  # Benchmark reproducible (N = 10, 50, 200
   - **Funciones**: `92.22 %` (`83/90`)
 - **Módulos críticos**: `lib/` (`93.53 %` líneas), `lib/settlement.ts` (`97.93 %`), `lib/validation.ts` (`98.14 %`), `lib/sse-state.ts` (`100 %`), `lib/format.ts` (`100 %`), `lib/env.ts` (`100 %`), `/api/health` (`100 %`), `/api/grupos/[groupName]/events` (`88.40 %`), `lib/db/` (`85.98 %`), `lib/actions/` (`81.17 %`).
 - **Prueba de mutación manual (`lib/settlement.ts`)**: omitir temporalmente `+ (i < remainder ? 1 : 0)` hizo fallar **`3/5` tests** de inmediato por violación del invariante `sum(balances) === 0`; tras revertir, `5/5` volvieron a verde.
-- **Integración continua ([`.gitlab-ci.yml`](.gitlab-ci.yml))**: configurada para el runner compartido `tags: [cloudrun]` (ejecutor shell sin Docker), con `set -euo pipefail`, caché de `.npm/` y `.cache/mongodb-binaries/` (`MONGOMS_DOWNLOAD_DIR`), ejecutando `lint`, `typecheck`, `test:coverage` y `build`, publicando el porcentaje `Lines` y `coverage/cobertura-coverage.xml`.
+- **Integración continua**: workflow de GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en `ubuntu-latest` con Node 24 y caché de `mongodb-memory-server`, conservando además el pipeline original del curso ([`.gitlab-ci.yml`](.gitlab-ci.yml) para runner shell `tags: [cloudrun]` sin Docker), ejecutando `lint`, `typecheck`, `test:coverage` y `build`.
 
 ---
 
@@ -300,13 +305,3 @@ Las decisiones de arquitectura, las mediciones cuantitativas repetidas y la revi
 - **Justificación cuantitativa ([`docs/benchmarks.md`](docs/benchmarks.md))**: 2 pasadas completas con `node scripts/benchmark-settlement.mjs` (`N = 10, 50, 200`): reducción de transferencias de **`-97.50 %` a `-99.88 %`** respecto a liquidación sin neteo y aceleración **`2.23x–2.84x`** en `N = 200` frente a greedy con `.sort()`.
 - **Uso de IA y revisión crítica ([`docs/uso-de-ia.md`](docs/uso-de-ia.md))**: tabla detallada `borrador / hallazgo → cambio → motivo` con las correcciones reales efectuadas (compatibilidad CI, `TS2737`, `strictGroupSlugSchema`, auto-reset de React 19 y doble causa raíz SSE al pulsar `Ctrl+C`).
 - **Especificación spec-first**: [`AGENTS.md`](AGENTS.md).
-
-<!-- BEGIN cc:que-se-valora -->
-¡Hola! Aquí te explico qué miraremos con lupa cuando corrijamos tu proyecto de "Reparto Gastos".
-
-## 📋 Qué se valora
-
-Lo que más pesa es que tu aplicación funcione tal y como se pide en el enunciado, resolviendo el problema de reparto de gastos de forma correcta y completa. También es muy importante que tu código esté bien estructurado y sea fácil de entender, mostrando que has pensado en cómo organizarlo. Le daremos un peso importante a tu vídeo demo, donde nos enseñarás cómo funciona tu aplicación y qué hace. Finalmente, aunque con un peso menor, valoraremos que nos expliques tus decisiones y cómo has documentado tu proyecto.
-
-Recuerda que el enunciado del proyecto es la guía principal, y la evaluación no penalizará por cosas que no se pidan explícitamente allí.
-<!-- END cc:que-se-valora -->
